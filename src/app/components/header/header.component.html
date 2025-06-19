@@ -1,33 +1,47 @@
-<!-- src/app/header/header.component.html -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+<nav class="navbar navbar-dark shadow-sm fixed-top reto-navbar">
   <div class="container-fluid">
-    <a class="navbar-brand fw-bold" href="#">Reto140</a>
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNav"
-      aria-controls="navbarNav"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
+    <!-- Botón hamburguesa sin borde -->
+    <button class="btn p-0 border-0 bg-transparent me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" routerLink="/inicio">Inicio</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/rutina-semanal">Rutina</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/progreso">Progreso</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/comunidad">Comunidad</a>
-        </li>
-      </ul>
+    <!-- Logo y nombre -->
+    <a class="navbar-brand d-flex align-items-center reto-navbar-logo" href="#">
+      <img src="../../../assets/reto140.png" alt="Logo R140" class="reto-logo-img">
+    </a>
+    <!-- Cerrar sesión desktop -->
+    <div class="d-none d-lg-block">
+      <button class="btn btn-logout">Cerrar sesión</button>
     </div>
   </div>
 </nav>
+
+<!-- Menú lateral Offcanvas -->
+<div class="offcanvas offcanvas-start reto-offcanvas" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title reto-title-offcanvas" id="sidebarMenuLabel">
+      MENÚ
+    </h5>
+    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <a class="nav-link mb-2" routerLink="/inicio" (click)="closeOffcanvas()">
+      <i class="bi bi-house-door me-2"></i>Inicio
+    </a>
+    <a class="nav-link mb-2" routerLink="/rutina-semanal" (click)="closeOffcanvas()">
+      <i class="bi bi-calendar-check me-2"></i>Rutinas
+    </a>
+    <a class="nav-link mb-2" routerLink="/progreso" (click)="closeOffcanvas()">
+      <i class="bi bi-bar-chart-line me-2"></i>Progreso
+    </a>
+    <a class="nav-link mb-2" routerLink="/comunidad" (click)="closeOffcanvas()">
+      <i class="bi bi-people me-2"></i>Comunidad
+    </a>
+    <div class="mt-auto">
+      <button class="btn btn-logout w-100 mt-4">Cerrar sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- Espacio debajo del header -->
+<div style="height:68px"></div>
+

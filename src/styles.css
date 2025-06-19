@@ -1,1 +1,21 @@
-/* You can add global styles to this file, and also import other style files */
+/* src/styles.css */
+
+body {
+  font-family: 'Montserrat', Arial, sans-serif;
+  background: #181a20;
+  color: #e0e0e0;
+  margin: 0;
+}
+
+button, .btn, input, select, textarea {
+  font-family: 'Montserrat', Arial, sans-serif;
+}
+
+
+/* Variables globales Reto140 - No tocar el resto aquí */
+:root {
+  --reto-bg: #181a20;
+  --reto-header: #23272f;
+  --reto-verde: #39ff14;
+  --reto-text: #e0e0e0;
+}
