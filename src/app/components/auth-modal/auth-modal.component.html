@@ -1,0 +1,182 @@
+<!-- src/app/components/auth-modal/auth-modal.component.html -->
+
+<!-- Backdrop -->
+<div class="auth-modal-backdrop" 
+     *ngIf="isOpen" 
+     (click)="closeModal()"></div>
+
+<!-- Modal -->
+<div class="auth-modal" 
+     *ngIf="isOpen">
+  
+  <!-- Header -->
+  <div class="auth-modal-header">
+    <div class="auth-modal-logo">
+      <img src="../../../assets/reto140.png" alt="R140" class="auth-logo">
+    </div>
+    <h2 class="auth-modal-title">{{ modalTitle }}</h2>
+    <button class="auth-modal-close" (click)="closeModal()" aria-label="Cerrar">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="auth-modal-body">
+    
+    <!-- Mensajes -->
+    <div class="auth-message error" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-triangle"></i>
+      {{ errorMessage }}
+    </div>
+    
+    <div class="auth-message success" *ngIf="successMessage">
+      <i class="bi bi-check-circle"></i>
+      {{ successMessage }}
+    </div>
+
+    <!-- Botón de Google (solo en login y registro) -->
+    <button class="btn-google" 
+            *ngIf="!isForgotPasswordMode"
+            (click)="onGoogleLogin()" 
+            [disabled]="authService.isLoading"
+            type="button">
+      <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google" class="google-icon">
+      <span>Continuar con Google</span>
+      <div class="btn-loading" *ngIf="authService.isLoading">
+        <i class="bi bi-arrow-clockwise spin"></i>
+      </div>
+    </button>
+
+    <!-- Separador (solo si hay botón de Google) -->
+    <div class="auth-divider" *ngIf="!isForgotPasswordMode">
+      <span>o</span>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="auth-form">
+      
+      <!-- Nombre completo (solo en registro) -->
+      <div class="form-group" *ngIf="isRegisterMode">
+        <label for="displayName" class="form-label">
+          <i class="bi bi-person"></i>
+          Nombre completo
+        </label>
+        <input type="text" 
+               id="displayName"
+               class="form-control"
+               [class.is-invalid]="isFieldInvalid('displayName')"
+               formControlName="displayName"
+               placeholder="Tu nombre completo"
+               autocomplete="name">
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('displayName')">
+          {{ getFieldError('displayName') }}
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email" class="form-label">
+          <i class="bi bi-envelope"></i>
+          Email
+        </label>
+        <input type="email" 
+               id="email"
+               class="form-control"
+               [class.is-invalid]="isFieldInvalid('email')"
+               formControlName="email"
+               placeholder="tu@email.com"
+               autocomplete="email">
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('email')">
+          {{ getFieldError('email') }}
+        </div>
+      </div>
+
+      <!-- Contraseña (no en forgot-password) -->
+      <div class="form-group" *ngIf="!isForgotPasswordMode">
+        <label for="password" class="form-label">
+          <i class="bi bi-lock"></i>
+          Contraseña
+        </label>
+        <div class="password-input">
+          <input [type]="showPassword ? 'text' : 'password'"
+                 id="password"
+                 class="form-control"
+                 [class.is-invalid]="isFieldInvalid('password')"
+                 formControlName="password"
+                 placeholder="••••••••"
+                 [autocomplete]="isLoginMode ? 'current-password' : 'new-password'">
+          <button type="button" 
+                  class="password-toggle"
+                  (click)="togglePasswordVisibility('password')"
+                  [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('password')">
+          {{ getFieldError('password') }}
+        </div>
+      </div>
+
+      <!-- Confirmar contraseña (solo en registro) -->
+      <div class="form-group" *ngIf="isRegisterMode">
+        <label for="confirmPassword" class="form-label">
+          <i class="bi bi-lock-fill"></i>
+          Confirmar contraseña
+        </label>
+        <div class="password-input">
+          <input [type]="showConfirmPassword ? 'text' : 'password'"
+                 id="confirmPassword"
+                 class="form-control"
+                 [class.is-invalid]="isFieldInvalid('confirmPassword') || authForm.errors?.['passwordMismatch']"
+                 formControlName="confirmPassword"
+                 placeholder="••••••••"
+                 autocomplete="new-password">
+          <button type="button" 
+                  class="password-toggle"
+                  (click)="togglePasswordVisibility('confirmPassword')"
+                  [attr.aria-label]="showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            <i class="bi" [class.bi-eye]="!showConfirmPassword" [class.bi-eye-slash]="showConfirmPassword"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('confirmPassword') || authForm.errors?.['passwordMismatch']">
+          {{ getFieldError('confirmPassword') }}
+        </div>
+      </div>
+
+      <!-- Botón submit -->
+      <button type="submit" 
+              class="btn-submit"
+              [disabled]="authForm.invalid || authService.isLoading">
+        <span *ngIf="!authService.isLoading">{{ submitButtonText }}</span>
+        <div class="btn-loading" *ngIf="authService.isLoading">
+          <i class="bi bi-arrow-clockwise spin"></i>
+          <span>{{ isLoginMode ? 'Iniciando...' : 'Creando cuenta...' }}</span>
+        </div>
+      </button>
+
+    </form>
+
+    <!-- Cambiar modo -->
+    <div class="auth-switch">
+      <span>{{ switchModeText }}</span>
+      <button type="button" class="btn-link" (click)="switchMode()">
+        {{ switchModeButtonText }}
+      </button>
+    </div>
+
+    <!-- Links adicionales -->
+    <div class="auth-links">
+      <a href="#" 
+         *ngIf="isLoginMode" 
+         class="link-forgot" 
+         (click)="goToForgotPassword(); $event.preventDefault()">
+        ¿Olvidaste tu contraseña?
+      </a>
+      
+      <p *ngIf="isForgotPasswordMode" class="forgot-instructions">
+        Ingresa tu email y te enviaremos un enlace para restablecer tu contraseña.
+      </p>
+    </div>
+
+  </div>
+</div>

@@ -1,47 +1,204 @@
-<nav class="navbar navbar-dark shadow-sm fixed-top reto-navbar">
-  <div class="container-fluid">
-    <!-- Botón hamburguesa sin borde -->
-    <button class="btn p-0 border-0 bg-transparent me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <!-- Logo y nombre -->
-    <a class="navbar-brand d-flex align-items-center reto-navbar-logo" href="#">
-      <img src="../../../assets/reto140.png" alt="Logo R140" class="reto-logo-img">
-    </a>
-    <!-- Cerrar sesión desktop -->
-    <div class="d-none d-lg-block">
-      <button class="btn btn-logout">Cerrar sesión</button>
+<!-- src/app/components/header/header.component.html -->
+
+<!-- ================================== -->
+<!-- NAVBAR PARA USUARIOS LOGUEADOS -->
+<!-- ================================== -->
+
+<nav class="navbar navbar-dark shadow-sm fixed-top reto-navbar" *ngIf="isLoggedIn">
+  <div class="container reto-navbar-container">
+    
+    <div class="navbar-part left">
+      <button class="navbar-toggler btn p-0 border-0 bg-transparent" 
+              type="button" 
+              data-bs-toggle="offcanvas" 
+              data-bs-target="#userMenu" 
+              aria-controls="userMenu"
+              aria-label="Abrir menú de usuario">
+        <span class="navbar-toggler-icon"></span>
+      </button>
     </div>
+
+    <div class="navbar-part center">
+      <a class="navbar-brand reto-navbar-logo" routerLink="/inicio">
+        <img src="../../../assets/reto140.png" alt="Logo R140" class="reto-logo-img">
+      </a>
+    </div>
+
+    <div class="navbar-part right">
+      <div class="d-none d-lg-block">
+        <button class="btn btn-profile" 
+                data-bs-toggle="offcanvas" 
+                data-bs-target="#userMenu"
+                [title]="'Perfil de ' + userName">
+          <i class="bi bi-person-circle"></i>
+        </button>
+      </div>
+    </div>
+
   </div>
 </nav>
 
-<!-- Menú lateral Offcanvas -->
-<div class="offcanvas offcanvas-start reto-offcanvas" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
-  <div class="offcanvas-header">
-    <h5 class="offcanvas-title reto-title-offcanvas" id="sidebarMenuLabel">
-      MENÚ
-    </h5>
-    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
-  </div>
-  <div class="offcanvas-body d-flex flex-column">
-    <a class="nav-link mb-2" routerLink="/inicio" (click)="closeOffcanvas()">
-      <i class="bi bi-house-door me-2"></i>Inicio
-    </a>
-    <a class="nav-link mb-2" routerLink="/rutina-semanal" (click)="closeOffcanvas()">
-      <i class="bi bi-calendar-check me-2"></i>Rutinas
-    </a>
-    <a class="nav-link mb-2" routerLink="/progreso" (click)="closeOffcanvas()">
-      <i class="bi bi-bar-chart-line me-2"></i>Progreso
-    </a>
-    <a class="nav-link mb-2" routerLink="/comunidad" (click)="closeOffcanvas()">
-      <i class="bi bi-people me-2"></i>Comunidad
-    </a>
-    <div class="mt-auto">
-      <button class="btn btn-logout w-100 mt-4">Cerrar sesión</button>
+<!-- ================================== -->
+<!-- NAVBAR PARA USUARIOS NO LOGUEADOS -->
+<!-- ================================== -->
+
+<nav class="navbar navbar-dark shadow-sm fixed-top reto-navbar" *ngIf="!isLoggedIn">
+  <div class="container reto-navbar-container">
+    
+    <div class="navbar-part left">
+      <!-- Espacio vacío para mantener el centrado del logo -->
     </div>
+
+    <div class="navbar-part center">
+      <a class="navbar-brand reto-navbar-logo" routerLink="/landing">
+        <img src="../../../assets/reto140.png" alt="Logo R140" class="reto-logo-img">
+      </a>
+    </div>
+
+    <div class="navbar-part right">
+      <div class="auth-buttons">
+        <button class="btn btn-login d-none d-sm-inline-block" (click)="openLoginModal()">
+          Iniciar Sesión
+        </button>
+        <button class="btn btn-register" (click)="openRegisterModal()">
+          <span class="d-none d-sm-inline">Registrarse</span>
+          <span class="d-sm-none">Registro</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+<!-- ================================== -->
+<!-- OFFCANVAS PARA USUARIOS LOGUEADOS -->
+<!-- ================================== -->
+
+<div class="offcanvas offcanvas-start reto-offcanvas" 
+     *ngIf="isLoggedIn"
+     tabindex="-1" 
+     id="userMenu" 
+     #userMenu
+     aria-labelledby="userMenuLabel">
+  
+  <div class="offcanvas-header">
+    <div class="user-profile-header">
+      <div class="user-avatar">
+        {{ userInitials }}
+      </div>
+      <div class="user-info">
+        <h5 id="userMenuLabel">{{ userName }}</h5>
+        <p>{{ userEmail }}</p>
+        <small class="verification-status" *ngIf="currentUser && !currentUser.emailVerified">
+          <i class="bi bi-exclamation-triangle text-warning"></i>
+          Email no verificado
+        </small>
+      </div>
+    </div>
+    <button type="button" 
+            class="btn-close text-reset" 
+            data-bs-dismiss="offcanvas" 
+            aria-label="Cerrar menú"></button>
+  </div>
+  
+  <div class="offcanvas-body d-flex flex-column">
+    
+    <!-- Sección Principal -->
+    <div class="nav-section">
+      <h6>Principal</h6>
+      <a class="nav-link" 
+         routerLink="/inicio" 
+         (click)="navigateAndClose('/inicio')"
+         routerLinkActive="active">
+        <i class="bi bi-house-door"></i>
+        Inicio
+      </a>
+      <a class="nav-link" 
+         routerLink="/rutina-semanal" 
+         (click)="navigateAndClose('/rutina-semanal')"
+         routerLinkActive="active">
+        <i class="bi bi-calendar-check"></i>
+        Rutinas
+      </a>
+      <a class="nav-link" 
+         routerLink="/progreso" 
+         (click)="navigateAndClose('/progreso')"
+         routerLinkActive="active">
+        <i class="bi bi-bar-chart-line"></i>
+        Progreso
+      </a>
+      <a class="nav-link" 
+         routerLink="/comunidad" 
+         (click)="navigateAndClose('/comunidad')"
+         routerLinkActive="active">
+        <i class="bi bi-people"></i>
+        Comunidad
+      </a>
+    </div>
+    
+    <!-- Sección de Cuenta -->
+    <div class="nav-section">
+      <h6>Mi Cuenta</h6>
+      <a class="nav-link" 
+         routerLink="/perfil" 
+         (click)="navigateAndClose('/perfil')"
+         routerLinkActive="active">
+        <i class="bi bi-person-gear"></i>
+        Mi Perfil
+      </a>
+      <a class="nav-link" 
+         routerLink="/configuracion" 
+         (click)="navigateAndClose('/configuracion')"
+         routerLinkActive="active">
+        <i class="bi bi-gear"></i>
+        Configuración
+      </a>
+      <a class="nav-link" 
+         routerLink="/ayuda" 
+         (click)="navigateAndClose('/ayuda')"
+         routerLinkActive="active">
+        <i class="bi bi-question-circle"></i>
+        Ayuda
+      </a>
+      
+      <!-- Verificar email si no está verificado -->
+      <button class="nav-link text-warning" 
+              *ngIf="currentUser && !currentUser.emailVerified"
+              (click)="authService.sendVerificationEmail()">
+        <i class="bi bi-envelope-check"></i>
+        Verificar Email
+      </button>
+    </div>
+    
+    <!-- Botón de Logout -->
+    <div class="nav-section mt-auto">
+      <button class="btn btn-logout w-100" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        Cerrar Sesión
+      </button>
+    </div>
+    
   </div>
 </div>
 
-<!-- Espacio debajo del header -->
-<div style="height:68px"></div>
+<!-- ================================== -->
+<!-- MODAL DE AUTENTICACIÓN -->
+<!-- ================================== -->
 
+<app-auth-modal
+  [isOpen]="showAuthModal"
+  [mode]="authModalMode"
+  (close)="closeAuthModal()"
+  (modeChange)="onAuthModalModeChange($event)">
+</app-auth-modal>
+
+<!-- ================================== -->
+<!-- LOADING OVERLAY (opcional) -->
+<!-- ================================== -->
+
+<div class="loading-overlay" *ngIf="authService.isLoading">
+  <div class="loading-spinner">
+    <i class="bi bi-arrow-clockwise spin"></i>
+    <p>Cargando...</p>
+  </div>
+</div>

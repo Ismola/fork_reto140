@@ -1,21 +1,109 @@
-/* src/styles.css */
+/* ==========================================================================
+   src/styles.css
+   Estilos globales, reseteo de CSS y variables de la aplicación.
+   ========================================================================== */
 
-body {
-  font-family: 'Montserrat', Arial, sans-serif;
-  background: #181a20;
-  color: #e0e0e0;
+/* -------------------------------------------------------------------------- */
+/* 1. RESETEO MODERNO Y CONFIGURACIÓN GLOBAL                                  */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Un reseteo más inteligente. 'box-sizing: border-box' hace que el manejo 
+ * de anchos, paddings y bordes sea mucho más intuitivo.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
+  padding: 0;
 }
 
-button, .btn, input, select, textarea {
-  font-family: 'Montserrat', Arial, sans-serif;
+html,
+body {
+  height: 100%;
 }
 
+/* * Elimina la decoración de texto y usa el color del padre por defecto.
+ * Los enlaces se colorearán específicamente cuando sea necesario (ej: en el menú).
+ */
+a {
+  text-decoration: none; /* MEJORA: Como pediste */
+  color: inherit;
+}
 
-/* Variables globales Reto140 - No tocar el resto aquí */
+/* -------------------------------------------------------------------------- */
+/* 2. VARIABLES GLOBALES DE LA APLICACIÓN (PALETA DE COLORES, ETC)            */
+/* -------------------------------------------------------------------------- */
+
 :root {
+  /* Paleta de colores principal */
   --reto-bg: #181a20;
   --reto-header: #23272f;
   --reto-verde: #39ff14;
   --reto-text: #e0e0e0;
+  --reto-metal: #bfc2c6; /* Añadí esta que tenías en el header */
+
+  /* Radios de borde para consistencia */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
 }
+
+
+/* -------------------------------------------------------------------------- */
+/* 3. ESTILOS BASE DEL BODY Y TIPOGRAFÍA                                      */
+/* -------------------------------------------------------------------------- */
+
+body {
+  font-family: 'Montserrat', Arial, sans-serif;
+  
+  /* MEJORA: Usando las variables que definiste para mayor consistencia */
+  background-color: var(--reto-bg);
+  color: var(--reto-text);
+  
+  /* Mejoran el renderizado de las fuentes en la mayoría de navegadores */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* * MEJORA: Este es el espacio para tu header fijo que discutimos antes.
+   * Es crucial mantenerlo aquí para que el contenido no se oculte debajo.
+   */
+  padding-top: 80px;
+}
+
+/* * MEJORA: Heredan la fuente del body y se resetean bordes y fondos
+ * para que puedas estilizarlos desde cero en tus componentes.
+ */
+button,
+.btn,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 100%;
+  border: none; /* MEJORA: Como pediste */
+  background: transparent;
+  outline: none; /* Evita el borde azul al hacer foco, pero asegúrate de dar feedback visual de foco (ej: box-shadow) por accesibilidad */
+}
+
+/* Hace que los botones sean clickables */
+button, .btn {
+  cursor: pointer;
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* 4. MEDIA QUERIES GLOBALES                                                  */
+/* -------------------------------------------------------------------------- */
+
+/* Ajuste del padding para el header en pantallas pequeñas */
+@media (max-width: 991.98px) {
+  body {
+    padding-top: 58px;
+  }
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }

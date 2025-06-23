@@ -1,2 +1,13 @@
-<app-header></app-header>
+<app-header 
+  (openLogin)="openLoginModal()"
+  (openRegister)="openRegisterModal()">
+</app-header>
 <router-outlet></router-outlet>
+
+<!-- Modal a nivel de aplicación -->
+<app-auth-modal
+  [isOpen]="showAuthModal"
+  [mode]="authModalMode"
+  (close)="closeAuthModal()"
+  (modeChange)="onAuthModalModeChange($event)">
+</app-auth-modal>
