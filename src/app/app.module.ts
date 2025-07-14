@@ -1,7 +1,8 @@
 import { NgModule, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';  // ← NUEVO
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms'; // ✅ Ya lo tienes
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -13,6 +14,8 @@ import { AuthModalComponent } from './components/auth-modal/auth-modal.component
 // AngularFire v7 imports (compatibles con Angular 16)
 import { AngularFireModule } from '@angular/fire/compat';
 import { AngularFireAuthModule } from '@angular/fire/compat/auth';
+import { TestComponent } from './components/test/test/test.component';
+import { Test1Component } from './components/test/test1/test1.component';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCgxNBwiDC6c0GbG9XL85yy9t7tGsy5yqU",
@@ -28,13 +31,16 @@ const firebaseConfig = {
   declarations: [
     AppComponent,
     HeaderComponent,
-    AuthModalComponent
+    AuthModalComponent,
+    TestComponent,
+    Test1Component
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
-    HttpClientModule,  // ← NUEVO
+    FormsModule, // ✅ Agregado a imports para [(ngModel)]
+    HttpClientModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'
