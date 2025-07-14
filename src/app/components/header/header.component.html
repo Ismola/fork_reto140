@@ -1,5 +1,26 @@
 <!-- src/app/components/header/header.component.html -->
 
+<!-- Banner de verificación de email -->
+<div class="email-verification-banner" *ngIf="isLoggedIn && currentUser && !currentUser.emailVerified">
+  <div class="container">
+    <div class="banner-content">
+      <i class="bi bi-envelope-exclamation text-warning"></i>
+      <div class="banner-text">
+        <strong>Verifica tu email para acceder a todas las funciones</strong>
+        <small>Te enviamos un email a {{ userEmail }}. Revisa tu bandeja de entrada y spam.</small>
+      </div>
+      <div class="banner-actions">
+        <button class="btn-banner" (click)="sendVerificationEmail()">
+          Reenviar Email
+        </button>
+        <button class="btn-banner-secondary" (click)="checkEmailVerification()">
+          Ya lo verifiqué
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ================================== -->
 <!-- NAVBAR PARA USUARIOS LOGUEADOS -->
 <!-- ================================== -->
@@ -89,10 +110,25 @@
       <div class="user-info">
         <h5 id="userMenuLabel">{{ userName }}</h5>
         <p>{{ userEmail }}</p>
+        
+        <!-- Estado de verificación -->
         <small class="verification-status" *ngIf="currentUser && !currentUser.emailVerified">
           <i class="bi bi-exclamation-triangle text-warning"></i>
           Email no verificado
         </small>
+        
+        <!-- NUEVO: Mostrar estadísticas del backend -->
+        <div class="user-stats" *ngIf="userStats">
+          <small class="d-block text-success mt-1">
+            <i class="bi bi-trophy"></i> {{ userStats.totalWorkouts }} entrenamientos
+          </small>
+          <small class="d-block text-warning">
+            <i class="bi bi-fire"></i> {{ userStats.currentStreak }} días seguidos
+          </small>
+          <small class="d-block text-muted" *ngIf="userStats.joinedDaysAgo > 0">
+            <i class="bi bi-calendar"></i> {{ userStats.joinedDaysAgo }} días en RETO140
+          </small>
+        </div>
       </div>
     </div>
     <button type="button" 
@@ -161,13 +197,35 @@
         Ayuda
       </a>
       
-      <!-- Verificar email si no está verificado -->
+      <!-- Opciones de verificación de email -->
       <button class="nav-link text-warning" 
               *ngIf="currentUser && !currentUser.emailVerified"
-              (click)="authService.sendVerificationEmail()">
+              (click)="sendVerificationEmail()">
         <i class="bi bi-envelope-check"></i>
-        Verificar Email
+        Reenviar Verificación
       </button>
+      
+      <button class="nav-link text-info" 
+              *ngIf="currentUser && !currentUser.emailVerified"
+              (click)="checkEmailVerification()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Ya Verifiqué mi Email
+      </button>
+    </div>
+    
+    <!-- NUEVA: Sección de Estadísticas Rápidas -->
+    <div class="nav-section" *ngIf="userStats">
+      <h6>Tu Progreso</h6>
+      <div class="stats-quick-view">
+        <div class="stat-item">
+          <span class="stat-number">{{ userStats.totalWorkouts }}</span>
+          <span class="stat-label">Entrenamientos</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ userStats.currentStreak }}</span>
+          <span class="stat-label">Días seguidos</span>
+        </div>
+      </div>
     </div>
     
     <!-- Botón de Logout -->
@@ -193,7 +251,7 @@
 </app-auth-modal>
 
 <!-- ================================== -->
-<!-- LOADING OVERLAY (opcional) -->
+<!-- LOADING OVERLAY -->
 <!-- ================================== -->
 
 <div class="loading-overlay" *ngIf="authService.isLoading">
@@ -201,4 +259,15 @@
     <i class="bi bi-arrow-clockwise spin"></i>
     <p>Cargando...</p>
   </div>
+</div>
+
+<!-- ================================== -->
+<!-- INDICADOR DE CONEXIÓN BACKEND (OPCIONAL - SOLO DESARROLLO) -->
+<!-- ================================== -->
+
+<div class="backend-status" *ngIf="backendUserData" style="position: fixed; bottom: 10px; right: 10px; z-index: 9999;">
+  <small class="badge bg-success">
+    <i class="bi bi-database-check"></i>
+    Backend Conectado
+  </small>
 </div>

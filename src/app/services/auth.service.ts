@@ -27,7 +27,7 @@ export class AuthService {
   public loading$ = this.loadingSubject.asObservable();
 
   constructor(
-    private afAuth: AngularFireAuth,
+    public afAuth: AngularFireAuth,
     private router: Router
   ) {
     // Escuchar cambios en el estado de autenticación
@@ -286,4 +286,6 @@ export class AuthService {
            this.currentUser?.email?.split('@')[0] || 
            'Usuario';
   }
+
+  
 }
