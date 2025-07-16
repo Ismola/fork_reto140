@@ -30,6 +30,19 @@ export class AuthService {
     public afAuth: AngularFireAuth,
     private router: Router
   ) {
+    // NUEVO: Manejar resultado del redirect de Google
+    this.afAuth.getRedirectResult().then((result) => {
+      if (result.user) {
+        console.log('✅ Login con Google exitoso (redirect)', result.user);
+        // authState ya manejará el setCurrentUser automáticamente
+      }
+    }).catch((error) => {
+      if (error.code && error.code !== 'auth/redirect-cancelled-by-user') {
+        console.error('❌ Error en redirect result:', error);
+        this.handleAuthError(error);
+      }
+    });
+
     // Escuchar cambios en el estado de autenticación
     this.afAuth.authState.subscribe((user) => {
       if (user) {
@@ -123,7 +136,7 @@ export class AuthService {
   }
 
   /**
-   * Login con Google
+   * Login con Google - Con fallback a redirect
    */
   async loginWithGoogle(): Promise<void> {
     try {
@@ -133,13 +146,42 @@ export class AuthService {
       provider.addScope('profile');
       provider.addScope('email');
       
-      const result = await this.afAuth.signInWithPopup(provider);
-      console.log('Login con Google exitoso', result.user);
+      try {
+        // Intentar con popup primero
+        const result = await this.afAuth.signInWithPopup(provider);
+        console.log('Login con Google exitoso (popup)', result.user);
+        
+      } catch (popupError: any) {
+        console.log('Popup error:', popupError.code);
+        
+        // Si el popup está bloqueado, usar redirect
+        if (popupError.code === 'auth/popup-blocked' || 
+            popupError.code === 'auth/cancelled-popup-request') {
+          
+          console.log('🔄 Popup bloqueado, usando redirect...');
+          
+          // Mostrar mensaje al usuario
+          alert('El popup fue bloqueado. Te redirigiremos a Google para iniciar sesión.');
+          
+          // Usar redirect como alternativa
+          await this.afAuth.signInWithRedirect(provider);
+          // El resultado del redirect se maneja automáticamente por authState
+          
+        } else if (popupError.code === 'auth/popup-closed-by-user') {
+          console.log('Usuario cerró el popup - no es un error');
+          // No hacer nada, el usuario canceló intencionalmente
+          
+        } else {
+          // Otros errores del popup
+          throw popupError;
+        }
+      }
       
     } catch (error: any) {
-      // Si el usuario cierra la ventana, no es un error real
+      // Solo manejar errores reales, no cancelaciones del usuario
       if (error.code !== 'auth/popup-closed-by-user' && 
-          error.code !== 'auth/cancelled-popup-request') {
+          error.code !== 'auth/cancelled-popup-request' &&
+          error.code !== 'auth/popup-blocked') {
         this.handleAuthError(error);
         throw error;
       }
@@ -257,6 +299,9 @@ export class AuthService {
       case 'auth/cancelled-popup-request':
         message = 'Solo se puede abrir una ventana de login a la vez';
         break;
+      case 'auth/popup-blocked':
+        message = 'El popup fue bloqueado por el navegador. Usa redirect.';
+        break;
       case 'auth/argument-error':
         message = 'Error de configuración. Verifica la configuración de Firebase.';
         break;
@@ -286,6 +331,4 @@ export class AuthService {
            this.currentUser?.email?.split('@')[0] || 
            'Usuario';
   }
-
-  
 }

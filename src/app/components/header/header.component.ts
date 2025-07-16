@@ -3,7 +3,7 @@ import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetec
 import { Offcanvas } from 'bootstrap';
 import { Subscription } from 'rxjs';
 import { AuthService, UserData } from '../../services/auth.service';
-import { ApiService } from '../../services/api.service';
+import { ApiService, UserProfile } from '../../services/api.service';
 import { AuthModalMode } from '../auth-modal/auth-modal.component';
 
 @Component({
@@ -24,12 +24,13 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   
   // Datos del usuario
   currentUser: UserData | null = null;
-  backendUserData: any = null;
+  userProfile: UserProfile | null = null;
+  isLoadingProfile = false;
 
   constructor(
     public authService: AuthService,
     private apiService: ApiService,
-    private cdr: ChangeDetectorRef // ← NUEVO: Para forzar detección
+    private cdr: ChangeDetectorRef
   ) {
     // Suscribirse a cambios en el usuario
     this.userSubscription = this.authService.currentUser$.subscribe(async user => {
@@ -38,8 +39,8 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       this.currentUser = user;
       
       if (user) {
-        // Usuario logueado - sincronizar con backend
-        await this.syncWithBackend();
+        // Usuario logueado - obtener perfil completo
+        await this.loadUserProfile();
         
         // Reinicializar offcanvas si el usuario se loguea
         if (!this.bsOffcanvas) {
@@ -48,7 +49,8 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       } else {
         // Usuario deslogueado - limpiar todo
         console.log('🧹 Limpiando datos de usuario...');
-        this.backendUserData = null;
+        this.userProfile = null;
+        this.isLoadingProfile = false;
         
         // Destruir offcanvas
         if (this.bsOffcanvas) {
@@ -57,8 +59,8 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
         }
       }
       
-      // NUEVO: Forzar detección de cambios
-      this.cdr.detectChanges();
+      // Forzar detección de cambios
+      setTimeout(() => this.cdr.detectChanges(), 0);
     });
   }
 
@@ -77,37 +79,44 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Sincronizar con backend
-  private async syncWithBackend(): Promise<void> {
+  // Cargar perfil completo del usuario
+  private async loadUserProfile(): Promise<void> {
     if (!this.authService.isLoggedIn) return;
 
     try {
-      console.log('🔄 Sincronizando usuario con backend...');
+      this.isLoadingProfile = true;
+      console.log('🔄 Cargando perfil completo desde API...');
       
-      this.apiService.getCurrentUser().subscribe({
+      this.apiService.getProfile().subscribe({
         next: (response) => {
           if (!response.error) {
-            this.backendUserData = response.user;
-            console.log('✅ Usuario sincronizado con backend:', this.backendUserData);
-            this.cdr.detectChanges(); // ← NUEVO: Detectar cambios después de sincronizar
+            this.userProfile = response.profile;
+            console.log('✅ Perfil cargado:', this.userProfile);
+          } else {
+            console.error('❌ Error en respuesta del perfil:', response.message);
           }
+          this.isLoadingProfile = false;
+          this.cdr.detectChanges();
         },
         error: (error) => {
-          console.error('❌ Error sincronizando con backend:', error);
+          console.error('❌ Error cargando perfil:', error);
+          this.isLoadingProfile = false;
+          this.cdr.detectChanges();
         }
       });
     } catch (error) {
-      console.error('❌ Error en sincronización:', error);
+      console.error('❌ Error en loadUserProfile:', error);
+      this.isLoadingProfile = false;
     }
   }
 
-  // Getters
+  // Getters mejorados
   get isLoggedIn(): boolean {
     return this.authService.isLoggedIn;
   }
 
   get userName(): string {
-    return this.backendUserData?.displayName || 
+    return this.userProfile?.displayName || 
            this.currentUser?.displayName || 
            this.currentUser?.email?.split('@')[0] || 
            'Usuario';
@@ -122,11 +131,42 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   }
 
   get userStats(): any {
-    return this.backendUserData ? {
-      totalWorkouts: this.backendUserData.totalWorkouts || 0,
-      currentStreak: this.backendUserData.currentStreak || 0,
-      joinedDaysAgo: Math.floor((new Date().getTime() - new Date(this.backendUserData.joinedAt).getTime()) / (1000 * 60 * 60 * 24))
-    } : null;
+    if (!this.userProfile) return null;
+    
+    return {
+      totalWorkouts: this.userProfile.totalWorkouts || 0,
+      currentStreak: this.userProfile.currentStreak || 0,
+      joinedDaysAgo: this.calculateDaysAgo(this.userProfile.joinedAt),
+      // Datos adicionales del perfil
+      hasPhysicalData: !!(this.userProfile.age || this.userProfile.weightKg || this.userProfile.heightCm),
+      hasGoals: !!(this.userProfile.primaryGoal || this.userProfile.weightGoalKg)
+    };
+  }
+
+  get userPhysicalData(): any {
+    if (!this.userProfile) return null;
+    
+    return {
+      age: this.userProfile.age,
+      weight: this.userProfile.weightKg,
+      height: this.userProfile.heightCm,
+      weightGoal: this.userProfile.weightGoalKg,
+      primaryGoal: this.userProfile.primaryGoal,
+      gender: this.userProfile.gender,
+      bmi: this.calculateBMI()
+    };
+  }
+
+  // Métodos de utilidad
+  private calculateDaysAgo(dateString: string): number {
+    if (!dateString) return 0;
+    const diffTime = new Date().getTime() - new Date(dateString).getTime();
+    return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  }
+
+  private calculateBMI(): number | null {
+    if (!this.userProfile?.weightKg || !this.userProfile?.heightCm) return null;
+    return this.apiService.calculateBMI(this.userProfile.weightKg, this.userProfile.heightCm);
   }
 
   // Métodos del modal de autenticación
@@ -154,7 +194,6 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       try {
         this.bsOffcanvas.hide();
       } catch (error) {
-        // Ignorar errores de Bootstrap cuando el elemento no existe
         console.log('Offcanvas ya cerrado o elemento no existe');
       }
     }
@@ -167,8 +206,9 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       this.closeOffcanvas();
       
       // Limpiar datos inmediatamente
-      this.backendUserData = null;
+      this.userProfile = null;
       this.currentUser = null;
+      this.isLoadingProfile = false;
       
       // Forzar actualización de la vista
       this.cdr.detectChanges();
@@ -184,14 +224,16 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   navigateAndClose(route: string): void {
     this.closeOffcanvas();
     console.log(`Navegando a: ${route}`);
+    // Aquí puedes agregar navegación con Router si es necesario
   }
 
   // Métodos para verificación de email
   async sendVerificationEmail(): Promise<void> {
     try {
       await this.authService.sendVerificationEmail();
+      console.log('📧 Email de verificación enviado');
     } catch (error) {
-      console.error('Error enviando verificación:', error);
+      console.error('❌ Error enviando verificación:', error);
     }
   }
 
@@ -201,14 +243,28 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       if (user) {
         await user.reload();
         if (user.emailVerified) {
+          console.log('✅ Email verificado exitosamente');
+          // Recargar perfil para actualizar estado
+          await this.loadUserProfile();
           alert('¡Email verificado exitosamente! 🎉');
-          await this.syncWithBackend();
         } else {
           alert('El email aún no ha sido verificado. Por favor, haz clic en el enlace que enviamos a tu correo.');
         }
       }
     } catch (error) {
-      console.error('Error verificando email:', error);
+      console.error('❌ Error verificando email:', error);
     }
+  }
+
+  // Método para refrescar perfil manualmente
+  async refreshProfile(): Promise<void> {
+    console.log('🔄 Refrescando perfil...');
+    await this.loadUserProfile();
+  }
+
+  // Formatear objetivo para mostrar
+  formatGoal(goal: string | undefined): string {
+    if (!goal) return 'Sin objetivo definido';
+    return this.apiService.formatPrimaryGoal(goal);
   }
 }

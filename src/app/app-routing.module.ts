@@ -3,9 +3,9 @@ import { RouterModule, Routes } from '@angular/router';
 import { TestComponent } from './components/test/test/test.component';
 
 const routes: Routes = [
-  { path: '', redirectTo: '/test', pathMatch: 'full' }, // Redirige a test por defecto
+  { path: '', redirectTo: '/test', pathMatch: 'full' }, 
   { path: 'test', component: TestComponent },
-  { path: '**', redirectTo: '/test' } // Catch-all: redirige rutas no encontradas
+  { path: '**', redirectTo: '/test' } 
 ];
 
 @NgModule({
