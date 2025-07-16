@@ -16,6 +16,8 @@ import { AngularFireModule } from '@angular/fire/compat';
 import { AngularFireAuthModule } from '@angular/fire/compat/auth';
 import { TestComponent } from './components/test/test/test.component';
 import { Test1Component } from './components/test/test1/test1.component';
+import { FeedComponent } from './components/feed/feed.component';
+import { ProfileEditComponent } from './components/profile-edit/profile-edit.component';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCgxNBwiDC6c0GbG9XL85yy9t7tGsy5yqU",
@@ -33,7 +35,9 @@ const firebaseConfig = {
     HeaderComponent,
     AuthModalComponent,
     TestComponent,
-    Test1Component
+    Test1Component,
+    FeedComponent,
+    ProfileEditComponent
   ],
   imports: [
     BrowserModule,

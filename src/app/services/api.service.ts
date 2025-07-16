@@ -10,7 +10,7 @@ export interface UserProfile {
   id: string;
   email: string;
   displayName: string;
-  photoURL?: string;
+  photoURL?: string | null;
   emailVerified: boolean;
   age?: number;
   weightKg?: number;
@@ -202,7 +202,9 @@ export class ApiService {
     if (bmi < 18.5) return 'Bajo peso';
     if (bmi < 25) return 'Normal';
     if (bmi < 30) return 'Sobrepeso';
-    return 'Obesidad';
+    if (bmi < 35) return 'Obesidad Grado I';
+    if (bmi < 40) return 'Obesidad Grado II';
+    return 'Obesidad Grado III';
   }
 
   // Formatear objetivo principal

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { AuthModalMode } from './components/auth-modal/auth-modal.component';
+import { SwUpdate } from '@angular/service-worker';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +13,18 @@ export class AppComponent {
   // Estado del modal de autenticación
   showAuthModal = false;
   authModalMode: AuthModalMode = 'login';
+
+  constructor(private swUpdate: SwUpdate) {
+    if (this.swUpdate.isEnabled) {
+      this.swUpdate.versionUpdates.subscribe(event => {
+        if (event.type === 'VERSION_READY') {
+          // 🔥 Recarga automáticamente la página al detectar nueva versión
+          console.log('Nueva versión detectada. Recargando...');
+          window.location.reload();
+        }
+      });
+    }
+  }
 
   // Métodos para el modal
   openLoginModal(): void {

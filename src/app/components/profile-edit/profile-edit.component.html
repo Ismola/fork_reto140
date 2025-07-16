@@ -1,0 +1,297 @@
+<div class="profile-edit-modern" *ngIf="isLoggedIn; else notLoggedIn">
+  
+  <!-- Header REFINADO -->
+  <div class="edit-header-modern">
+    <div class="header-content-modern">
+      <button class="btn-back-modern" (click)="onCancel()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <div class="header-info-modern">
+        <h1 class="edit-title-modern">Editar Perfil</h1>
+        <p class="edit-subtitle-modern">Personaliza tu experiencia fitness</p>
+      </div>
+      <div class="header-status-modern">
+        <div class="save-indicator" [class.saving]="isSaving">
+          <i class="bi" 
+             [class.bi-cloud-check]="!isSaving"
+             [class.bi-arrow-clockwise]="isSaving"
+             [class.spinning]="isSaving"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido MODERNO -->
+  <div class="edit-content-modern" *ngIf="!isLoadingProfile; else loadingContent">
+    <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="profile-form-modern">
+      
+      <!-- Información Básica REFINADA -->
+      <div class="section-modern basic-section">
+        <div class="section-header-modern">
+          <div class="section-indicator basic"></div>
+          <div class="section-title-modern">
+            <h2>Información Básica</h2>
+            <p>Datos personales fundamentales</p>
+          </div>
+          <i class="bi bi-person-circle section-icon-modern"></i>
+        </div>
+        
+        <div class="form-grid-modern">
+          <div class="form-field-modern full-width">
+            <label for="displayName" class="field-label-modern">
+              Nombre Completo
+              <span class="required-mark">*</span>
+            </label>
+            <div class="input-container-modern">
+              <input 
+                type="text" 
+                id="displayName"
+                formControlName="displayName"
+                class="field-input-modern"
+                [class.error]="isFieldInvalid('displayName')"
+                placeholder="Tu nombre completo">
+              <i class="bi bi-person input-icon-modern"></i>
+            </div>
+            <span class="error-text-modern" *ngIf="isFieldInvalid('displayName')">
+              {{ getFieldError('displayName') }}
+            </span>
+          </div>
+
+          <div class="form-field-modern">
+            <label for="age" class="field-label-modern">Edad</label>
+            <div class="input-container-modern">
+              <input 
+                type="number" 
+                id="age"
+                formControlName="age"
+                class="field-input-modern"
+                [class.error]="isFieldInvalid('age')"
+                placeholder="25"
+                min="13" 
+                max="120">
+              <i class="bi bi-calendar3 input-icon-modern"></i>
+            </div>
+            <span class="error-text-modern" *ngIf="isFieldInvalid('age')">
+              {{ getFieldError('age') }}
+            </span>
+          </div>
+
+          <div class="form-field-modern">
+            <label for="gender" class="field-label-modern">Género</label>
+            <div class="select-container-modern">
+              <select 
+                id="gender"
+                formControlName="gender"
+                class="field-select-modern">
+                <option value="">Seleccionar</option>
+                <option *ngFor="let option of genderOptions" [value]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+              <i class="bi bi-chevron-down select-arrow-modern"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Datos Físicos REFINADOS -->
+      <div class="section-modern physical-section">
+        <div class="section-header-modern">
+          <div class="section-indicator physical"></div>
+          <div class="section-title-modern">
+            <h2>Datos Físicos</h2>
+            <p>Medidas corporales actuales</p>
+          </div>
+          <i class="bi bi-speedometer2 section-icon-modern"></i>
+        </div>
+        
+        <div class="form-grid-modern">
+          <div class="form-field-modern">
+            <label for="weightKg" class="field-label-modern">Peso Actual</label>
+            <div class="input-container-modern">
+              <input 
+                type="number" 
+                id="weightKg"
+                formControlName="weightKg"
+                class="field-input-modern"
+                [class.error]="isFieldInvalid('weightKg')"
+                placeholder="70"
+                min="30" 
+                max="300"
+                step="0.1">
+              <span class="input-unit-modern">kg</span>
+            </div>
+            <span class="error-text-modern" *ngIf="isFieldInvalid('weightKg')">
+              {{ getFieldError('weightKg') }}
+            </span>
+          </div>
+
+          <div class="form-field-modern">
+            <label for="heightCm" class="field-label-modern">Altura</label>
+            <div class="input-container-modern">
+              <input 
+                type="number" 
+                id="heightCm"
+                formControlName="heightCm"
+                class="field-input-modern"
+                [class.error]="isFieldInvalid('heightCm')"
+                placeholder="175"
+                min="100" 
+                max="250">
+              <span class="input-unit-modern">cm</span>
+            </div>
+            <span class="error-text-modern" *ngIf="isFieldInvalid('heightCm')">
+              {{ getFieldError('heightCm') }}
+            </span>
+          </div>
+        </div>
+
+        <!-- BMI Calculado ELEGANTE -->
+        <div class="bmi-showcase-modern" *ngIf="calculatedBMI">
+          <div class="bmi-card-modern" [ngStyle]="{'border-color': getBMIColor() + '40'}">
+            <div class="bmi-badge-modern" [ngStyle]="{'background': 'linear-gradient(135deg, ' + getBMIColor() + ', ' + getBMIColor() + 'CC)'}">
+              <i class="bi bi-heart-pulse"></i>
+            </div>
+            <div class="bmi-content-modern">
+              <div class="bmi-value-modern" [ngStyle]="{'color': getBMIColor()}">{{ calculatedBMI }}</div>
+              <div class="bmi-category-modern">{{ bmiCategory }}</div>
+              <div class="bmi-label-modern">Índice de Masa Corporal</div>
+            </div>
+            <div class="bmi-status-modern" [ngStyle]="{'color': getBMIColor()}">
+              <i class="bi bi-check-circle" *ngIf="calculatedBMI >= 18.5 && calculatedBMI < 25"></i>
+              <i class="bi bi-info-circle" *ngIf="calculatedBMI < 18.5 || calculatedBMI >= 25"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Objetivos REFINADOS -->
+      <div class="section-modern goals-section">
+        <div class="section-header-modern">
+          <div class="section-indicator goals"></div>
+          <div class="section-title-modern">
+            <h2>Objetivos</h2>
+            <p>Define tus metas fitness</p>
+          </div>
+          <i class="bi bi-bullseye section-icon-modern"></i>
+        </div>
+        
+        <div class="form-grid-modern">
+          <div class="form-field-modern full-width">
+            <label for="primaryGoal" class="field-label-modern">Objetivo Principal</label>
+            <div class="select-container-modern">
+              <select 
+                id="primaryGoal"
+                formControlName="primaryGoal"
+                class="field-select-modern">
+                <option *ngFor="let option of goalOptions" [value]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+              <i class="bi bi-chevron-down select-arrow-modern"></i>
+            </div>
+          </div>
+
+          <div class="form-field-modern full-width">
+            <label for="weightGoalKg" class="field-label-modern">Peso Objetivo</label>
+            <div class="input-container-modern">
+              <input 
+                type="number" 
+                id="weightGoalKg"
+                formControlName="weightGoalKg"
+                class="field-input-modern"
+                [class.error]="isFieldInvalid('weightGoalKg')"
+                placeholder="65"
+                min="30" 
+                max="300"
+                step="0.1">
+              <span class="input-unit-modern">kg</span>
+            </div>
+            <span class="error-text-modern" *ngIf="isFieldInvalid('weightGoalKg')">
+              {{ getFieldError('weightGoalKg') }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Diferencia de peso ELEGANTE -->
+        <div class="weight-preview-modern" *ngIf="weightDifference !== null">
+          <div class="preview-card-modern" 
+               [class.lose-weight]="weightDifference > 0" 
+               [class.gain-weight]="weightDifference < 0"
+               [class.maintain-weight]="weightDifference === 0">
+            <div class="preview-icon-modern">
+              <i class="bi" 
+                 [class.bi-arrow-down-circle]="weightDifference > 0"
+                 [class.bi-arrow-up-circle]="weightDifference < 0"
+                 [class.bi-check-circle]="weightDifference === 0"></i>
+            </div>
+            <div class="preview-content-modern">
+              <div class="preview-title-modern">Progreso Requerido</div>
+              <div class="preview-text-modern">
+                <span *ngIf="weightDifference > 0">
+                  Perder {{ weightDifference }} kg para alcanzar tu objetivo
+                </span>
+                <span *ngIf="weightDifference < 0">
+                  Ganar {{ Math.abs(weightDifference) }} kg para alcanzar tu objetivo
+                </span>
+                <span *ngIf="weightDifference === 0">
+                  ¡Ya estás en tu peso objetivo!
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de acción MODERNOS -->
+      <div class="actions-modern">
+        <button 
+          type="button" 
+          class="btn-modern secondary" 
+          (click)="onCancel()"
+          [disabled]="isSaving">
+          <i class="bi bi-x-lg"></i>
+          <span>Cancelar</span>
+        </button>
+        
+        <button 
+          type="submit" 
+          class="btn-modern primary" 
+          [disabled]="profileForm.invalid || isSaving">
+          <i class="bi" 
+             [class.bi-arrow-clockwise]="isSaving"
+             [class.bi-check-lg]="!isSaving"
+             [class.spinning]="isSaving"></i>
+          <span>{{ isSaving ? 'Guardando...' : 'Guardar Cambios' }}</span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Loading ELEGANTE -->
+  <ng-template #loadingContent>
+    <div class="loading-modern">
+      <div class="loading-spinner-modern"></div>
+      <div class="loading-text-modern">Cargando perfil...</div>
+    </div>
+  </ng-template>
+
+</div>
+
+<!-- No logueado REFINADO -->
+<ng-template #notLoggedIn>
+  <div class="auth-required-modern">
+    <div class="auth-content-modern">
+      <div class="auth-icon-modern">
+        <i class="bi bi-shield-lock"></i>
+      </div>
+      <h2 class="auth-title-modern">Acceso Requerido</h2>
+      <p class="auth-subtitle-modern">Inicia sesión para editar tu perfil</p>
+      <button class="auth-btn-modern">
+        <i class="bi bi-arrow-right"></i>
+        <span>Iniciar Sesión</span>
+      </button>
+    </div>
+  </div>
+</ng-template>

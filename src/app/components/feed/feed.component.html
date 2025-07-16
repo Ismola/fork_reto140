@@ -1,0 +1,286 @@
+<div class="feed-container" *ngIf="isLoggedIn; else notLoggedIn">
+  <!-- Header del Feed REFINADO -->
+  <div class="feed-header">
+    <div class="welcome-section">
+      <h1 class="welcome-title">¡Hola, {{ userName }}! 👋</h1>
+      <p class="welcome-subtitle">Tu progreso fitness de hoy</p>
+    </div>
+    <button class="btn-refresh-modern" (click)="refreshData()" [disabled]="isLoadingProfile || isLoadingStats">
+      <i class="bi bi-arrow-clockwise" [class.spinning]="isLoadingProfile || isLoadingStats"></i>
+    </button>
+  </div>
+
+  <!-- Grid de Tarjetas MODERNO -->
+  <div class="cards-grid-modern">
+
+    <!-- ========== TARJETA DE PERFIL REFINADA ========== -->
+    <div class="card-modern profile-card-modern">
+      <div class="card-header-modern">
+        <div class="card-title-modern">
+          <div class="title-indicator profile"></div>
+          <span>Mi Perfil</span>
+        </div>
+        <button class="btn-action-modern" (click)="openProfileEdit()">
+          <i class="bi bi-pencil"></i>
+        </button>
+      </div>
+
+      <div class="card-content-modern" *ngIf="!isLoadingProfile; else loadingProfile">
+        <ng-container *ngIf="currentUser as user">
+          <!-- Avatar y datos básicos MINIMALISTA -->
+          <div class="profile-section-modern">
+            <div class="user-avatar-modern">
+              <img *ngIf="user.photoURL" 
+                   [src]="user.photoURL" 
+                   [alt]="userName"
+                   class="avatar-img-modern">
+              <span *ngIf="!user.photoURL" class="avatar-initials-modern">
+                {{ userInitials }}
+              </span>
+              <div class="avatar-status" 
+                   [ngStyle]="{'background': getVerificationColor()}">
+                <i class="bi" 
+                   [class.bi-check]="user.emailVerified"
+                   [class.bi-x]="!user.emailVerified"></i>
+              </div>
+            </div>
+            <div class="user-info-modern">
+              <h3 class="user-name-modern">{{ userName }}</h3>
+              <p class="user-email-modern">{{ user.email }}</p>
+              <span class="status-badge" [ngStyle]="{'color': getVerificationColor()}">
+                {{ user.emailVerified ? 'Verificado' : 'Pendiente verificación' }}
+              </span>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="userProfile as profile">
+          <!-- Datos físicos GRID MODERNO -->
+          <div class="stats-mini-grid" *ngIf="hasPhysicalData; else noPhysicalData">
+            <div class="stat-mini" *ngIf="profile.age">
+              <div class="stat-mini-value">{{ profile.age }}</div>
+              <div class="stat-mini-label">años</div>
+            </div>
+            <div class="stat-mini" *ngIf="profile.weightKg">
+              <div class="stat-mini-value">{{ profile.weightKg }}</div>
+              <div class="stat-mini-label">kg</div>
+            </div>
+            <div class="stat-mini" *ngIf="profile.heightCm">
+              <div class="stat-mini-value">{{ profile.heightCm }}</div>
+              <div class="stat-mini-label">cm</div>
+            </div>
+            <div class="stat-mini" *ngIf="bmi">
+              <div class="stat-mini-value" [ngStyle]="{'color': getBMIColor()}">{{ bmi }}</div>
+              <div class="stat-mini-label">IMC</div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #noPhysicalData>
+          <div class="empty-state-modern">
+            <i class="bi bi-plus-circle"></i>
+            <span>Completa tu perfil</span>
+            <button class="btn-complete-modern" (click)="openProfileEdit()">
+              Agregar datos
+            </button>
+          </div>
+        </ng-template>
+      </div>
+
+      <ng-template #loadingProfile>
+        <div class="loading-modern">
+          <div class="loading-spinner"></div>
+          <span>Cargando...</span>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- ========== TARJETA DE ESTADÍSTICAS REFINADA ========== -->
+    <div class="card-modern stats-card-modern">
+      <div class="card-header-modern">
+        <div class="card-title-modern">
+          <div class="title-indicator stats"></div>
+          <span>Estadísticas</span>
+        </div>
+        <button class="btn-action-modern" (click)="viewProgress()">
+          <i class="bi bi-arrow-up-right"></i>
+        </button>
+      </div>
+
+      <div class="card-content-modern" *ngIf="!isLoadingStats; else loadingStats">
+        <ng-container *ngIf="userStats as stats">
+          <div class="stats-showcase" *ngIf="hasStats; else noStats">
+            
+            <!-- Estadística principal DESTACADA -->
+            <div class="stat-hero">
+              <div class="stat-hero-icon" [ngStyle]="{'background': 'linear-gradient(135deg, ' + getStreakColor() + ', ' + getStreakColor() + '90)'}">
+                <i class="bi bi-fire"></i>
+              </div>
+              <div class="stat-hero-content">
+                <div class="stat-hero-number">{{ stats.currentStreak || 0 }}</div>
+                <div class="stat-hero-label">días consecutivos {{ getStreakEmoji() }}</div>
+              </div>
+            </div>
+
+            <!-- Stats secundarias -->
+            <div class="stats-secondary">
+              <div class="stat-compact">
+                <i class="bi bi-trophy-fill"></i>
+                <span class="stat-compact-number">{{ stats.totalWorkouts || 0 }}</span>
+                <span class="stat-compact-label">workouts</span>
+              </div>
+              <div class="stat-compact">
+                <i class="bi bi-calendar-check"></i>
+                <span class="stat-compact-number">{{ joinedDaysAgo }}</span>
+                <span class="stat-compact-label">días activo</span>
+              </div>
+              <div class="stat-compact" *ngIf="bmi">
+                <i class="bi bi-heart-pulse" [ngStyle]="{'color': getBMIColor()}"></i>
+                <span class="stat-compact-number" [ngStyle]="{'color': getBMIColor()}">{{ bmi }}</span>
+                <span class="stat-compact-label">IMC</span>
+              </div>
+            </div>
+            
+          </div>
+        </ng-container>
+
+        <ng-template #noStats>
+          <div class="empty-state-modern">
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>¡Empieza tu primer entrenamiento!</span>
+            <button class="btn-complete-modern" (click)="addQuickWorkout()">
+              Empezar ahora
+            </button>
+          </div>
+        </ng-template>
+      </div>
+
+      <ng-template #loadingStats>
+        <div class="loading-modern">
+          <div class="loading-spinner"></div>
+          <span>Cargando...</span>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- ========== TARJETA DE OBJETIVOS ULTRA REFINADA ========== -->
+    <div class="card-modern goals-card-modern">
+      <div class="card-header-modern">
+        <div class="card-title-modern">
+          <div class="title-indicator goals"></div>
+          <span>Objetivos</span>
+        </div>
+        <button class="btn-action-modern" (click)="openProfileEdit()">
+          <i class="bi bi-sliders"></i>
+        </button>
+      </div>
+
+      <div class="card-content-modern">
+        <ng-container *ngIf="userProfile as profile">
+          <div class="goals-showcase" *ngIf="hasGoals; else noGoals">
+            
+            <!-- Objetivo principal HERO -->
+            <div class="goal-hero">
+              <div class="goal-hero-badge" [ngStyle]="{'background': getGoalColor() + '20', 'border-color': getGoalColor()}">
+                <i class="bi bi-flag-fill" [ngStyle]="{'color': getGoalColor()}"></i>
+              </div>
+              <div class="goal-hero-content">
+                <div class="goal-hero-title">Objetivo Principal</div>
+                <div class="goal-hero-value" [ngStyle]="{'color': getGoalColor()}">{{ primaryGoalFormatted }}</div>
+              </div>
+            </div>
+
+            <!-- Progreso de peso ELEGANTE -->
+            <div class="weight-progress-showcase" *ngIf="profile.weightGoalKg">
+              <div class="weight-header">
+                <span class="weight-title">Peso Objetivo</span>
+                <span class="weight-target">{{ formatWeight(profile.weightGoalKg) }}</span>
+              </div>
+              
+              <div class="weight-current">
+                <span class="weight-label">Actual</span>
+                <span class="weight-value">{{ formatWeight(profile.weightKg) }}</span>
+              </div>
+              
+              <div class="progress-status" [ngStyle]="{'color': getWeightProgressColor()}">
+                <i class="bi bi-bullseye"></i>
+                <span>{{ getProgressText() }} {{ getMotivationalEmoji() }}</span>
+              </div>
+            </div>
+            
+          </div>
+        </ng-container>
+
+        <ng-template #noGoals>
+          <div class="empty-state-modern">
+            <i class="bi bi-target"></i>
+            <span>Define tus objetivos</span>
+            <button class="btn-complete-modern" (click)="openProfileEdit()">
+              Configurar
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- ========== TARJETA DE ACCIONES REFINADA ========== -->
+    <div class="card-modern actions-card-modern">
+      <div class="card-header-modern">
+        <div class="card-title-modern">
+          <div class="title-indicator actions"></div>
+          <span>Acciones Rápidas</span>
+        </div>
+      </div>
+
+      <div class="card-content-modern">
+        <div class="actions-grid">
+          <button class="action-btn-modern primary" (click)="addQuickWorkout()">
+            <i class="bi bi-plus-lg"></i>
+            <span>Nuevo Workout</span>
+          </button>
+          <button class="action-btn-modern secondary" (click)="viewProgress()">
+            <i class="bi bi-graph-up"></i>
+            <span>Ver Progreso</span>
+          </button>
+          <button class="action-btn-modern secondary" (click)="openProfileEdit()">
+            <i class="bi bi-person-gear"></i>
+            <span>Editar Perfil</span>
+          </button>
+        </div>
+
+        <!-- Motivación ELEGANTE -->
+        <div class="motivation-modern">
+          <div class="motivation-icon" [ngStyle]="{'color': getStreakColor()}">
+            <i class="bi bi-stars"></i>
+          </div>
+          <div class="motivation-content">
+            <span class="motivation-text">
+              {{ (userStats?.currentStreak || 0) > 0 
+                 ? '¡Vas ' + (userStats?.currentStreak || 0) + ' días seguidos!'
+                 : '¡Hoy es perfecto para entrenar!' }}
+            </span>
+            <span class="motivation-emoji">{{ getStreakEmoji() }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== ESTADO NO LOGUEADO REFINADO ========== -->
+<ng-template #notLoggedIn>
+  <div class="auth-required-modern">
+    <div class="auth-content-modern">
+      <div class="auth-icon-modern">
+        <i class="bi bi-shield-lock"></i>
+      </div>
+      <h2 class="auth-title-modern">Acceso Requerido</h2>
+      <p class="auth-subtitle-modern">Inicia sesión para ver tu dashboard fitness</p>
+      <button class="auth-btn-modern">
+        <i class="bi bi-arrow-right"></i>
+        <span>Iniciar Sesión</span>
+      </button>
+    </div>
+  </div>
+</ng-template>
