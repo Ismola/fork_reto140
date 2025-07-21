@@ -50,12 +50,14 @@ export interface ProfileUpdateData {
   providedIn: 'root'
 })
 export class ApiService {
-  // 🔧 Configuración de URLs - Cambia según donde estés desarrollando
-  private readonly apiUrl = 'https://reto140api-production.up.railway.app/api/auth'; // ✅ PRODUCCIÓN (Railway)
-  // private readonly apiUrl = 'http://localhost:3000/api/auth';                     // 🛠️ LOCAL (descomenta para desarrollo local)
+  // 🔧 URLs automáticas según entorno
+  private readonly apiUrl = window.location.hostname === 'localhost' 
+    ? 'http://localhost:3000/api/auth'
+    : 'https://reto140api-production.up.railway.app/api/auth';
   
-  private readonly healthUrl = 'https://reto140api-production.up.railway.app/health'; // ✅ PRODUCCIÓN
-  // private readonly healthUrl = 'http://localhost:3000/health';                      // 🛠️ LOCAL
+  private readonly healthUrl = window.location.hostname === 'localhost'
+    ? 'http://localhost:3000/health'
+    : 'https://reto140api-production.up.railway.app/health';
 
   constructor(
     private http: HttpClient,
@@ -79,7 +81,10 @@ export class ApiService {
       });
     } catch (error) {
       console.error('Error obteniendo headers de auth:', error);
-      throw error;
+      // Si falla, devolver headers básicos para desarrollo local
+      return new HttpHeaders({
+        'Content-Type': 'application/json'
+      });
     }
   }
 

@@ -1,5 +1,6 @@
 // src/app/components/header/header.component.ts
 import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router'; // AÑADIR ESTA LÍNEA
 import { Offcanvas } from 'bootstrap';
 import { Subscription } from 'rxjs';
 import { AuthService, UserData } from '../../services/auth.service';
@@ -30,7 +31,8 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   constructor(
     public authService: AuthService,
     private apiService: ApiService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private router: Router // AÑADIR ESTA LÍNEA
   ) {
     // Suscribirse a cambios en el usuario
     this.userSubscription = this.authService.currentUser$.subscribe(async user => {
@@ -193,6 +195,17 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     if (this.bsOffcanvas) {
       try {
         this.bsOffcanvas.hide();
+        // AÑADIR: Forzar limpieza del backdrop
+        setTimeout(() => {
+          const backdrop = document.querySelector('.offcanvas-backdrop');
+          if (backdrop) {
+            backdrop.remove();
+          }
+          // Eliminar classes del body que pueden causar problemas
+          document.body.classList.remove('modal-open', 'offcanvas-open');
+          document.body.style.overflow = '';
+          document.body.style.paddingRight = '';
+        }, 300);
       } catch (error) {
         console.log('Offcanvas ya cerrado o elemento no existe');
       }
@@ -221,10 +234,45 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  // MÉTODO CORREGIDO CON NAVEGACIÓN REAL
   navigateAndClose(route: string): void {
+    console.log(`🧭 Navegando a: ${route}`);
+    
+    // Cerrar offcanvas primero
     this.closeOffcanvas();
-    console.log(`Navegando a: ${route}`);
-    // Aquí puedes agregar navegación con Router si es necesario
+    
+    // Navegar después de un pequeño delay para que se cierre bien el offcanvas
+    setTimeout(() => {
+      this.router.navigate([route]).then(() => {
+        console.log(`✅ Navegación completada a: ${route}`);
+        
+        // Asegurar que no queden elementos modales
+        this.cleanupModalElements();
+        
+        // Forzar actualización
+        this.cdr.detectChanges();
+      }).catch((error) => {
+        console.error(`❌ Error navegando a ${route}:`, error);
+      });
+    }, 250);
+  }
+
+  // NUEVO MÉTODO PARA LIMPIAR ELEMENTOS MODALES
+  private cleanupModalElements(): void {
+    // Eliminar backdrops huérfanos
+    const backdrops = document.querySelectorAll('.offcanvas-backdrop, .modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+    
+    // Limpiar classes del body
+    document.body.classList.remove('modal-open', 'offcanvas-open');
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    
+    // Resetear el z-index del contenido principal
+    const mainContent = document.querySelector('main, .main-content, .container');
+    if (mainContent instanceof HTMLElement) {
+      mainContent.style.zIndex = '';
+    }
   }
 
   // Métodos para verificación de email

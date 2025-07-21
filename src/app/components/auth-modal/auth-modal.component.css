@@ -1,29 +1,16 @@
 /* src/app/components/auth-modal/auth-modal.component.css */
 
-:root {
-  --reto-bg: #111213;
-  --reto-header: #191a1d;
-  --reto-verde: #39ff14;
-  --reto-metal: #bfc2c6;
-  --reto-text: #e0e0e0;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-}
-
-/* ==================== BACKDROP Y MODAL ==================== */
-
 .auth-modal-backdrop {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.8);
   backdrop-filter: blur(4px);
   z-index: 9998;
   cursor: pointer;
+  overflow: hidden;
 }
 
 .auth-modal {
@@ -31,43 +18,39 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 90%;
-  max-width: 440px;
-  max-height: 90vh;
-  background: var(--reto-bg);
+  width: min(90%, 440px);
+  max-height: 85vh;
+  background: #111213;
   border: 1px solid rgba(57, 255, 20, 0.2);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 
-              0 0 0 1px rgba(57, 255, 20, 0.1);
+  border-radius: 24px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
   z-index: 9999;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ==================== HEADER ==================== */
-
+/* Header */
 .auth-modal-header {
-  background: var(--reto-header);
+  background: #191a1d;
   padding: 25px 30px 20px;
-  border-bottom: 2px solid var(--reto-verde);
+  border-bottom: 2px solid #39ff14;
   position: relative;
   text-align: center;
+  flex-shrink: 0;
 }
 
-.auth-modal-logo {
-  margin-bottom: 15px;
-}
+.auth-modal-logo { margin-bottom: 15px; }
 
 .auth-logo {
   width: 50px;
-  height: auto;
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
 }
 
 .auth-modal-title {
-  color: var(--reto-verde);
+  color: #39ff14;
   font-size: 1.8rem;
   font-weight: 800;
   margin: 0;
@@ -80,7 +63,7 @@
   right: 20px;
   background: transparent;
   border: none;
-  color: var(--reto-metal);
+  color: #bfc2c6;
   font-size: 1.2rem;
   cursor: pointer;
   padding: 8px;
@@ -95,22 +78,21 @@
 
 .auth-modal-close:hover {
   background: rgba(255, 255, 255, 0.1);
-  color: var(--reto-verde);
+  color: #39ff14;
 }
 
-/* ==================== BODY ==================== */
-
+/* Body */
 .auth-modal-body {
   padding: 30px;
   overflow-y: auto;
   flex: 1;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* ==================== MENSAJES ==================== */
-
+/* Mensajes */
 .auth-message {
   padding: 12px 16px;
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   margin-bottom: 20px;
   display: flex;
   align-items: center;
@@ -131,13 +113,12 @@
   border: 1px solid rgba(40, 167, 69, 0.3);
 }
 
-/* ==================== BOTÓN GOOGLE ==================== */
-
+/* Botón Google */
 .btn-google {
   width: 100%;
   background: white;
   border: 2px solid #dadce0;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   padding: 12px 20px;
   font-size: 1rem;
   font-weight: 600;
@@ -148,7 +129,6 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  position: relative;
   margin-bottom: 25px;
 }
 
@@ -163,13 +143,9 @@
   cursor: not-allowed;
 }
 
-.google-icon {
-  width: 20px;
-  height: 20px;
-}
+.google-icon { width: 20px; height: 20px; }
 
-/* ==================== SEPARADOR ==================== */
-
+/* Separador */
 .auth-divider {
   position: relative;
   text-align: center;
@@ -180,22 +156,20 @@
   content: '';
   position: absolute;
   top: 50%;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   height: 1px;
   background: rgba(57, 255, 20, 0.2);
 }
 
 .auth-divider span {
-  background: var(--reto-bg);
-  color: var(--reto-metal);
+  background: #111213;
+  color: #bfc2c6;
   padding: 0 15px;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
-/* ==================== FORMULARIO ==================== */
-
+/* Formulario */
 .auth-form {
   display: flex;
   flex-direction: column;
@@ -209,7 +183,7 @@
 }
 
 .form-label {
-  color: var(--reto-verde);
+  color: #39ff14;
   font-weight: 600;
   font-size: 0.95rem;
   display: flex;
@@ -218,22 +192,19 @@
 }
 
 .form-control {
-  background: var(--reto-header);
+  background: #191a1d;
   border: 2px solid rgba(57, 255, 20, 0.2);
-  border-radius: var(--radius-md);
-  color: var(--reto-text);
+  border-radius: 14px;
+  color: #e0e0e0;
   padding: 14px 16px;
   font-size: 1rem;
   transition: all 0.3s ease;
-  width: 100%;
 }
 
 .form-control:focus {
   outline: none;
-  border-color: var(--reto-verde);
-  background: var(--reto-header);
+  border-color: #39ff14;
   box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.1);
-  color: var(--reto-text);
 }
 
 .form-control::placeholder {
@@ -252,8 +223,7 @@
   margin-top: 4px;
 }
 
-/* ==================== CAMPO DE CONTRASEÑA ==================== */
-
+/* Campo contraseña */
 .password-input {
   position: relative;
   display: flex;
@@ -269,26 +239,22 @@
   right: 12px;
   background: transparent;
   border: none;
-  color: var(--reto-metal);
+  color: #bfc2c6;
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
   transition: color 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .password-toggle:hover {
-  color: var(--reto-verde);
+  color: #39ff14;
 }
 
-/* ==================== BOTÓN SUBMIT ==================== */
-
+/* Botón submit */
 .btn-submit {
-  background: linear-gradient(135deg, var(--reto-verde), #2ecc71);
+  background: linear-gradient(135deg, #39ff14, #2ecc71);
   border: none;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   color: #191a1d;
   padding: 14px 20px;
   font-size: 1.1rem;
@@ -296,12 +262,10 @@
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 10px;
-  position: relative;
-  overflow: hidden;
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2ecc71, var(--reto-verde));
+  background: linear-gradient(135deg, #2ecc71, #39ff14);
   box-shadow: 0 8px 25px rgba(57, 255, 20, 0.3);
   transform: translateY(-2px);
 }
@@ -319,19 +283,18 @@
   gap: 8px;
 }
 
-/* ==================== CAMBIAR MODO ==================== */
-
+/* Switch y links */
 .auth-switch {
   text-align: center;
   margin-top: 25px;
-  color: var(--reto-metal);
+  color: #bfc2c6;
   font-size: 0.95rem;
 }
 
 .btn-link {
   background: transparent;
   border: none;
-  color: var(--reto-verde);
+  color: #39ff14;
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
@@ -343,15 +306,13 @@
   color: #2ecc71;
 }
 
-/* ==================== LINKS ADICIONALES ==================== */
-
 .auth-links {
   text-align: center;
   margin-top: 20px;
 }
 
 .link-forgot {
-  color: var(--reto-metal);
+  color: #bfc2c6;
   font-size: 0.9rem;
   text-decoration: none;
   transition: color 0.3s ease;
@@ -359,40 +320,49 @@
 }
 
 .link-forgot:hover {
-  color: var(--reto-verde);
+  color: #39ff14;
   text-decoration: underline;
 }
 
 .forgot-instructions {
-  color: var(--reto-metal);
+  color: #bfc2c6;
   font-size: 0.9rem;
   line-height: 1.4;
   margin: 0;
   padding: 15px;
   background: rgba(57, 255, 20, 0.05);
-  border-radius: var(--radius-md);
-  border-left: 3px solid var(--reto-verde);
+  border-radius: 14px;
+  border-left: 3px solid #39ff14;
 }
 
-/* ==================== ANIMACIONES ==================== */
-
+/* Animaciones */
 @keyframes spin {
-  from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.spin {
-  animation: spin 1s linear infinite;
+.spin { animation: spin 1s linear infinite; }
+
+@keyframes slideIn {
+  from { 
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.9);
+  }
+  to { 
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
-/* ==================== RESPONSIVE ==================== */
-
+/* Responsive */
 @media (max-width: 576px) {
   .auth-modal {
-    width: 95%;
-    max-width: none;
-    margin: 20px;
+    top: 20px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    transform: none;
     max-height: calc(100vh - 40px);
+    border-radius: 20px;
   }
   
   .auth-modal-header {
@@ -407,40 +377,28 @@
     font-size: 1.6rem;
   }
   
-  .form-control {
+  .form-control, .btn-submit {
     padding: 12px 14px;
   }
   
   .btn-submit {
-    padding: 12px 18px;
     font-size: 1rem;
   }
 }
 
-/* ==================== ANIMACIONES DE ENTRADA ==================== */
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideIn {
+@keyframes slideInMobile {
   from { 
     opacity: 0;
-    transform: translate(-50%, -60%);
-    scale: 0.9;
+    transform: translateY(-30px) scale(0.95);
   }
   to { 
     opacity: 1;
-    transform: translate(-50%, -50%);
-    scale: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
-.auth-modal-backdrop {
-  animation: fadeIn 0.3s ease;
-}
-
-.auth-modal {
-  animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+@media (max-width: 576px) {
+  .auth-modal {
+    animation: slideInMobile 0.3s ease-out;
+  }
 }
